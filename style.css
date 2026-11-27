@@ -1,0 +1,316 @@
+:root {
+  --bg1: #ff9a9e;
+  --bg2: #fad0c4;
+  --bg3: #a18cd1;
+  --ink: #2b1b2e;
+  --muted: #6b5470;
+  --card: rgba(255, 255, 255, 0.82);
+  --yes: #ff3d7f;
+  --yes-dark: #d81b60;
+  --no: #ffffff;
+  --radius: 24px;
+  --shadow: 0 20px 50px rgba(80, 20, 60, 0.25);
+}
+
+* { box-sizing: border-box; }
+
+html, body { height: 100%; margin: 0; }
+
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--ink);
+  background: linear-gradient(135deg, var(--bg1), var(--bg2), var(--bg3));
+  background-size: 300% 300%;
+  animation: bgShift 14s ease infinite;
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@keyframes bgShift {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+.app {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  gap: 20px;
+}
+
+/* Progresso */
+.progress {
+  width: min(520px, 100%);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.progress__track {
+  flex: 1;
+  height: 12px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.45);
+  overflow: hidden;
+}
+.progress__fill {
+  height: 100%;
+  width: 0%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #ff6fa1, var(--yes-dark));
+  transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.progress__label { font-weight: 700; font-variant-numeric: tabular-nums; min-width: 44px; text-align: right; }
+
+/* Cartão */
+.card {
+  position: relative;
+  width: min(520px, 100%);
+  padding: 32px 24px 28px;
+  border-radius: var(--radius);
+  background: var(--card);
+  backdrop-filter: blur(10px);
+  box-shadow: var(--shadow);
+  text-align: center;
+}
+.card.is-entering { animation: cardIn 0.5s cubic-bezier(0.22, 1, 0.36, 1); }
+@keyframes cardIn {
+  from { opacity: 0; transform: translateY(24px) scale(0.96); }
+  to { opacity: 1; transform: none; }
+}
+.card.is-shaking { animation: shake 0.4s; }
+@keyframes shake {
+  25% { transform: translateX(-8px) rotate(-1deg); }
+  75% { transform: translateX(8px) rotate(1deg); }
+}
+
+.card__emoji { font-size: clamp(56px, 14vw, 84px); line-height: 1; animation: bob 2.4s ease-in-out infinite; }
+@keyframes bob { 50% { transform: translateY(-8px) rotate(4deg); } }
+
+.card__question { font-size: clamp(22px, 5.5vw, 30px); margin: 16px 0 8px; line-height: 1.25; }
+.card__hint { color: var(--muted); min-height: 1.4em; margin: 0 0 16px; }
+
+/* Timer */
+.timer {
+  position: relative;
+  height: 28px;
+  margin: 0 auto 20px;
+  width: 80%;
+  border-radius: 99px;
+  background: rgba(43, 27, 46, 0.08);
+  overflow: hidden;
+}
+.timer__bar {
+  position: absolute;
+  inset: 0;
+  transform-origin: left;
+  background: linear-gradient(90deg, #ffb347, #ff5e62);
+}
+.timer__text { position: relative; line-height: 28px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.timer.is-urgent { animation: pulse 0.5s infinite alternate; }
+@keyframes pulse { to { transform: scale(1.05); } }
+
+/* Botões */
+.actions {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+  min-height: 64px;
+  flex-wrap: wrap;
+}
+.btn {
+  font: inherit;
+  font-weight: 800;
+  font-size: 18px;
+  padding: 14px 30px;
+  border: 0;
+  border-radius: 99px;
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s, background 0.2s,
+              translate 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s, filter 0.25s;
+  touch-action: manipulation;
+}
+.btn:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.btn--yes {
+  background: var(--yes);
+  color: #fff;
+  box-shadow: 0 8px 20px rgba(216, 27, 96, 0.4);
+  transform: scale(var(--yes-scale, 1));
+}
+.btn--yes:hover { background: var(--yes-dark); }
+.btn--no {
+  background: var(--no);
+  color: var(--ink);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+  transform: scale(var(--no-scale, 1));
+}
+/* Quando foge, o "Não" sai do fluxo e passa a ser posicionado na viewport */
+.btn--no.is-fleeing {
+  position: fixed;
+  z-index: 20;
+  transition: left var(--flee-speed, 0.25s) cubic-bezier(0.22, 1, 0.36, 1),
+              top var(--flee-speed, 0.25s) cubic-bezier(0.22, 1, 0.36, 1),
+              transform 0.2s;
+}
+
+/* ---------- Modos do "Não" ---------- */
+/* swap: inverte a ordem dos botões */
+.actions.is-swapped { flex-direction: row-reverse; }
+
+/* shrink: some num "puf" */
+.btn--no.is-poof { animation: poof 0.45s forwards; }
+@keyframes poof { to { transform: scale(0); opacity: 0; filter: blur(4px); } }
+
+/* melt: escorre até virar poça e depois volta */
+.btn--no.is-melting {
+  pointer-events: none;
+  animation: melt 1.6s ease-in-out forwards;
+}
+@keyframes melt {
+  0% { transform: none; border-radius: 99px; }
+  35% { transform: translateY(18px) scale(1.15, 0.45); border-radius: 50% 50% 40% 40% / 30% 30% 70% 70%; filter: hue-rotate(160deg); }
+  60% { transform: translateY(30px) scale(1.5, 0.12); opacity: 0.6; }
+  75% { transform: translateY(30px) scale(1.5, 0.12); opacity: 0.6; }
+  100% { transform: none; opacity: 1; }
+}
+
+/* ghost: quase invisível e intocável */
+.btn--no.is-ghost {
+  opacity: 0.08;
+  filter: blur(3px);
+  pointer-events: none;
+}
+
+/* turncoat: vira "Sim" no hover */
+.btn--no.btn--turn {
+  background: var(--yes);
+  color: #fff;
+  box-shadow: 0 8px 20px rgba(216, 27, 96, 0.4);
+  transform: scale(var(--no-scale, 1)) rotate(-3deg);
+}
+
+/* multiply: clones espalhados pela tela */
+.btn--decoy {
+  position: fixed;
+  z-index: 20;
+  animation: decoyIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@keyframes decoyIn { from { transform: scale(0) rotate(-30deg); } }
+
+/* bureaucracy: carregando e indeferido */
+.btn--no.is-loading { cursor: progress; animation: wobble 0.5s infinite alternate; }
+@keyframes wobble { to { transform: rotate(3deg) scale(0.97); } }
+.btn--no.is-denied {
+  pointer-events: none;
+  background: #eee;
+  color: #b00020;
+  text-decoration: line-through;
+  box-shadow: none;
+}
+
+/* Toast */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  max-width: calc(100% - 32px);
+  transform: translate(-50%, 140%);
+  padding: 12px 20px;
+  border-radius: 16px;
+  background: var(--ink);
+  color: #fff;
+  font-weight: 600;
+  text-align: center;
+  box-shadow: var(--shadow);
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 30;
+}
+.toast.is-visible { transform: translate(-50%, 0); }
+
+/* Emojis voando */
+.float-emoji {
+  position: fixed;
+  pointer-events: none;
+  font-size: 32px;
+  z-index: 25;
+  animation: floatUp 1.4s ease-out forwards;
+}
+@keyframes floatUp {
+  to { transform: translate(var(--dx, 0), -180px) scale(1.4) rotate(var(--rot, 0deg)); opacity: 0; }
+}
+
+/* Final cinematográfico */
+.finale {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at center, #3a0d2e, #0b0410 70%);
+  color: #fff;
+  text-align: center;
+  overflow-y: auto;
+  animation: fadeIn 1.2s ease;
+}
+.finale[hidden] { display: none; }
+@keyframes fadeIn { from { opacity: 0; } }
+.finale__bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 12vh;
+  background: #000;
+  animation: letterbox 1.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.finale__bar--top { top: 0; }
+.finale__bar--bottom { bottom: 0; }
+@keyframes letterbox { from { height: 50vh; } }
+.finale__content { padding: 16px; max-width: 640px; }
+.finale__kicker {
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  font-size: 13px;
+  opacity: 0;
+  animation: rise 1s 1.2s forwards;
+}
+.finale__title {
+  font-size: clamp(36px, 10vw, 72px);
+  margin: 12px 0;
+  opacity: 0;
+  text-shadow: 0 0 30px rgba(255, 61, 127, 0.8);
+  animation: rise 1.2s 2.2s forwards, glow 2s 3.4s ease-in-out infinite alternate;
+}
+.finale__sub { font-size: 18px; opacity: 0; animation: rise 1s 3.4s forwards; }
+.finale__again { margin-top: 24px; opacity: 0; animation: rise 1s 4.4s forwards; }
+@keyframes rise {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes glow { to { text-shadow: 0 0 60px rgba(255, 61, 127, 1), 0 0 10px #fff; } }
+
+#confetti { position: fixed; inset: 0; pointer-events: none; z-index: 50; }
+
+/* Telas baixas (celular deitado, zoom alto): tudo mais compacto */
+@media (max-height: 520px) {
+  .app { gap: 10px; padding-block: 10px; }
+  .card { padding: 16px 16px 14px; }
+  .card__emoji { font-size: 44px; }
+  .card__question { margin: 8px 0 4px; }
+  .card__hint { margin-bottom: 8px; }
+  .timer { margin-bottom: 10px; }
+  .finale__bar { height: 6vh; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Quer sair comigo?</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main class="app">
+      <header class="progress" aria-label="Progresso">
+        <div class="progress__track">
+          <div class="progress__fill" id="progressFill"></div>
+        </div>
+        <span class="progress__label" id="progressLabel">0/10</span>
+      </header>
+
+      <section class="card" id="card">
+        <div class="card__emoji" id="emoji" aria-hidden="true">💌</div>
+        <h1 class="card__question" id="question">Quer sair comigo?</h1>
+        <p class="card__hint" id="hint"></p>
+
+        <div class="timer" id="timer" hidden>
+          <div class="timer__bar" id="timerBar"></div>
+          <span class="timer__text" id="timerText"></span>
+        </div>
+
+        <div class="actions" id="actions">
+          <button class="btn btn--yes" id="btnYes" type="button">Sim</button>
+          <button class="btn btn--no" id="btnNo" type="button">Não</button>
+        </div>
+      </section>
+
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    </main>
+
+    <section class="finale" id="finale" hidden>
+      <div class="finale__bar finale__bar--top"></div>
+      <div class="finale__content">
+        <p class="finale__kicker" id="finaleKicker">E então, numa noite qualquer…</p>
+        <h2 class="finale__title" id="finaleTitle">É um encontro! 💘</h2>
+        <p class="finale__sub" id="finaleSub"></p>
+        <button class="btn btn--yes finale__again" id="btnAgain" type="button">Jogar de novo</button>
+      </div>
+      <div class="finale__bar finale__bar--bottom"></div>
+    </section>
+
+    <canvas id="confetti" aria-hidden="true"></canvas>
+    <script src="script.js"></script>
+  </body>
+</html>
